@@ -45,7 +45,7 @@ sys.stdout = codecs.getwriter('utf8')(sys.stdout)
 ACTIVE_SECONDS = 180
 PERIOD_LOOKUP = {'s': 'seconds', 'm': 'minutes', 'h': 'hours', 'd': 'days', 'w': 'weeks'}
 ACTIVITY_ACTIONS = {'active', 'periods', 'pactive', 'tactive', 'ratios'}
-SUMMARY_ACTIONS = ACTIVITY_ACTIONS.union({'pkeys', 'tkeys', 'key_freqs', 'clicks', 'ratios'})
+SUMMARY_ACTIONS = ACTIVITY_ACTIONS.union({'pkeys', 'tkeys', 'key_freqs', 'clicks', 'ratios', 'unique_windows'})
 
 PROCESS_ACTIONS = {'pkeys', 'pactive'}
 WINDOW_ACTIONS = {'tkeys', 'tactive'}
@@ -362,6 +362,7 @@ class Selfstats:
         sumd = {}
         processes = {}
         windows = {}
+        unique_window_titles = set()
         timings = []
         keys = Counter()
         for row in self.filter_keys():
@@ -375,6 +376,9 @@ class Selfstats:
             if self.need_window:
                 updict(windows, d, timings, sub=row.window.title)
             updict(sumd, d, timings)
+
+            if self.args['unique_windows']:
+                unique_window_titles.add(row.window.title)
 
             if self.args['key_freqs']:
                 keys.update(row.decrypt_keys())
@@ -394,6 +398,7 @@ class Selfstats:
 
         self.processes = processes
         self.windows = windows
+        self.unique_window_titles = unique_window_titles
         self.summary = sumd
         if self.args['key_freqs']:
             self.summary['key_freqs'] = keys
@@ -419,6 +424,10 @@ class Selfstats:
             print 'Mouse clicks:'
             for key, name in BUTTON_MAP:
                 print self.summary.get(key, 0), name
+            print
+
+        if self.args['unique_windows']:
+            print 'Unique window titles: %d' % len(self.unique_window_titles)
             print
 
         if self.args['key_freqs']:
@@ -543,6 +552,8 @@ def parse_config():
 
     parser.add_argument('--pkeys', action='store_true', help='List processes sorted by number of keystrokes.')
     parser.add_argument('--tkeys', action='store_true', help='List window titles sorted by number of keystrokes.')
+
+    parser.add_argument('--unique-windows', action='store_true', help='Show the number of unique window titles in the filtered period.')
 
     return parser.parse_args()
 
