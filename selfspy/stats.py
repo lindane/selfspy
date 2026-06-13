@@ -45,10 +45,10 @@ sys.stdout = codecs.getwriter('utf8')(sys.stdout)
 ACTIVE_SECONDS = 180
 PERIOD_LOOKUP = {'s': 'seconds', 'm': 'minutes', 'h': 'hours', 'd': 'days', 'w': 'weeks'}
 ACTIVITY_ACTIONS = {'active', 'periods', 'pactive', 'tactive', 'ratios'}
-SUMMARY_ACTIONS = ACTIVITY_ACTIONS.union({'pkeys', 'tkeys', 'key_freqs', 'clicks', 'ratios'})
+SUMMARY_ACTIONS = ACTIVITY_ACTIONS.union({'pkeys', 'tkeys', 'unique_windows', 'key_freqs', 'clicks', 'ratios'})
 
 PROCESS_ACTIONS = {'pkeys', 'pactive'}
-WINDOW_ACTIONS = {'tkeys', 'tactive'}
+WINDOW_ACTIONS = {'tkeys', 'tactive', 'unique_windows'}
 
 BUTTON_MAP = [('button1', 'left'),
               ('button2', 'middle'),
@@ -443,6 +443,10 @@ class Selfstats:
                 print name, data.get('keystrokes', 0)
             print
 
+        if self.args['unique_windows']:
+            print 'Unique window titles: %d' % len(self.windows)
+            print
+
         if self.args['pactive']:
             print 'Processes sorted by activity:'
             for p in self.processes.values():
@@ -543,6 +547,8 @@ def parse_config():
 
     parser.add_argument('--pkeys', action='store_true', help='List processes sorted by number of keystrokes.')
     parser.add_argument('--tkeys', action='store_true', help='List window titles sorted by number of keystrokes.')
+
+    parser.add_argument('--unique-windows', action='store_true', help='Print the number of distinct window titles in the filtered result set.')
 
     return parser.parse_args()
 
