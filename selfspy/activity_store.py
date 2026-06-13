@@ -209,6 +209,10 @@ class ActivityStore:
             self.key_presses = []
             self.last_key_time = time.time()
 
+    def pending_keystroke_count(self):
+        """Returns the number of key-presses queued but not yet stored."""
+        return len(self.key_presses)
+
     def got_key(self, keycode, state, string, is_repeat):
         """ Receives key-presses and queues them for storage.
             keycode is the code sent by the keyboard to represent the pressed key
