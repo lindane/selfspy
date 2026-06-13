@@ -87,6 +87,9 @@ class Geometry(SpookMixin, Base):
         self.width = width
         self.height = height
 
+    def area(self):
+        return self.width * self.height
+
     def __repr__(self):
         return "<Geometry (%d, %d), (%d, %d)>" % (self.xpos, self.ypos, self.width, self.height)
 
