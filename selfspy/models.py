@@ -90,6 +90,9 @@ class Geometry(SpookMixin, Base):
     def __repr__(self):
         return "<Geometry (%d, %d), (%d, %d)>" % (self.xpos, self.ypos, self.width, self.height)
 
+    def area(self):
+        return int(self.width * self.height)
+
 
 class Click(SpookMixin, Base):
     button = Column(Integer, nullable=False)
